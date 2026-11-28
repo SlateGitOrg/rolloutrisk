@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-api
+  namespace: scheduling
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: billing-api
+  template:
+    metadata:
+      labels:
+        app: billing-api
+        tier: backend
+    spec:
+      containers:
+        - name: billing
+          image: ghcr.io/example/billing-api:5.2.1
+          ports:
+            - name: http
+              containerPort: 9090
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-api
+  namespace: scheduling
+spec:
+  selector:
+    app: billing-api
+    tier: backend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

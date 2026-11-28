@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-export
+  namespace: scheduling
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: export
+              image: ghcr.io/example/nightly-export:1.2.0
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: schema-migrate-41
+  namespace: scheduling
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: ghcr.io/example/schema-migrate:41

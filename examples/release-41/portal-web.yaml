@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal-web
+  namespace: scheduling
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: portal-web
+  template:
+    metadata:
+      labels:
+        app: portal-web
+        tier: frontend
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/example/portal-web:2.8.1
+          ports:
+            - name: http
+              containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: portal-web
+  namespace: scheduling
+spec:
+  selector:
+    app: portal-web
+    tier: frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: portal
+  namespace: scheduling
+spec:
+  rules:
+    - host: portal.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: portal-web
+                port:
+                  number: 80

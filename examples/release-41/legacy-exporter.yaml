@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: legacy-exporter
+  namespace: scheduling
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: legacy-exporter
+  template:
+    metadata:
+      labels:
+        app: legacy-exporter
+        tier: batch
+    spec:
+      containers:
+        - name: exporter
+          image: ghcr.io/example/legacy-exporter:0.3.0

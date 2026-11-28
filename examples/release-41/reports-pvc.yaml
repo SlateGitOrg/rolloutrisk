@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: reports-pvc
+  namespace: scheduling
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: standard-retain
+  resources:
+    requests:
+      storage: 50Gi

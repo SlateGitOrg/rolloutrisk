@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: scheduler-db
+  namespace: scheduling
+spec:
+  clusterIP: None
+  selector:
+    app: scheduler-db
+    tier: data
+  ports:
+    - name: pg
+      port: 5432
+      targetPort: pg
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: scheduler-db
+  namespace: scheduling
+spec:
+  serviceName: scheduler-db
+  replicas: 3
+  selector:
+    matchLabels:
+      app: scheduler-db
+  template:
+    metadata:
+      labels:
+        app: scheduler-db
+        tier: data
+    spec:
+      containers:
+        - name: postgres
+          image: ghcr.io/example/postgres:16.4
+          ports:
+            - name: pg
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "scheduler"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: fast-ssd
+        resources:
+          requests:
+            storage: 100Gi

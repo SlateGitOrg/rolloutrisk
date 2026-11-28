@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports-worker
+  namespace: scheduling
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: reports-worker
+  template:
+    metadata:
+      labels:
+        app: reports-worker
+        tier: worker
+    spec:
+      containers:
+        - name: worker
+          image: ghcr.io/example/reports-worker:4.0.3
+          volumeMounts:
+            - name: reports
+              mountPath: /var/reports
+            - name: exports
+              mountPath: /var/exports
+      volumes:
+        - name: reports
+          persistentVolumeClaim:
+            claimName: reports-pvc
+        - name: exports
+          persistentVolumeClaim:
+            claimName: exports-pvc

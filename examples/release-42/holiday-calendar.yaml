@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: holiday-calendar
+  namespace: scheduling
+data:
+  2027.json: '{"closed": ["2027-01-01", "2027-12-25"]}'
